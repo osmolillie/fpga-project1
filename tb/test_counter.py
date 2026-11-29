@@ -46,3 +46,15 @@ async def test_holds_when_disabled(dut):
     dut.en.value = 0
     for _ in range(5):
         assert await tick(dut) == 2
+
+@cocotb.test()
+async def test_wraps_around(dut):
+    await reset(dut)
+    width = len(dut.count)
+    max_value = 2**width - 1
+    dut.en.value = 1
+    for _ in range(max_value):
+        await tick(dut)
+    assert int(dut.count.value) == max_value
+    assert await tick(dut) == 0
+    assert await tick(dut) == 1
