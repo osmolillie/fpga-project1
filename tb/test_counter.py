@@ -58,3 +58,21 @@ async def test_wraps_around(dut):
     assert int(dut.count.value) == max_value
     assert await tick(dut) == 0
     assert await tick(dut) == 1
+
+@cocotb.test()
+async def test_random_against_model(dut):
+    await reset(dut)
+    width = len(dut.count)
+    model = 0
+    rng = random.Random(1234)
+    for cycle in range(2000):
+        rst = 1 if rng.random() < 0.02 else 0
+        en = rng.getrandbits(1)
+        dut.rst.value = rst
+        dut.en.value = en
+        if rst:
+            model = 0
+        elif en:
+            model = (model + 1) % 2**width
+        got = await tick(dut)
+        assert got == model, f"cycle {cycle}: rst={rst} en={en} expected {model}, got {got}"
